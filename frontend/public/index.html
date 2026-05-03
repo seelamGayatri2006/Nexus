@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus — Your Personal Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --cream: #ede8dc;
+      --gold: #c9a84c;
+      --gold-light: #e8c96a;
+      --rust: #b85c38;
+      --sage: #4a6741;
+      --mist: #8a9ba8;
+      --white: #ffffff;
+      --error: #c0392b;
+      --success: #27ae60;
+      --shadow: 0 4px 24px rgba(13,13,13,0.12);
+      --shadow-lg: 0 12px 48px rgba(13,13,13,0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── GRAIN OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ─── AUTH PAGES ─── */
+    #auth-view {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .auth-art {
+      flex: 1;
+      background: var(--ink);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 56px;
+    }
+
+    .auth-art::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.25) 0%, transparent 65%),
+                  radial-gradient(ellipse at 80% 20%, rgba(74,103,65,0.2) 0%, transparent 55%),
+                  radial-gradient(ellipse at 60% 90%, rgba(184,92,56,0.15) 0%, transparent 50%);
+    }
+
+    .auth-art-circles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .auth-art-circles span {
+      position: absolute;
+      border: 1px solid rgba(201,168,76,0.15);
+      border-radius: 50%;
+      animation: breathe 8s ease-in-out infinite;
+    }
+
+    .auth-art-circles span:nth-child(1) { width: 400px; height: 400px; top: -100px; left: -100px; animation-delay: 0s; }
+    .auth-art-circles span:nth-child(2) { width: 600px; height: 600px; top: -200px; left: -200px; animation-delay: 2s; border-color: rgba(201,168,76,0.08); }
+    .auth-art-circles span:nth-child(3) { width: 300px; height: 300px; bottom: 50px; right: -100px; animation-delay: 4s; border-color: rgba(74,103,65,0.2); }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.6; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    .auth-art-logo {
+      position: absolute;
+      top: 56px;
+      left: 56px;
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: -0.5px;
+      z-index: 2;
+    }
+
+    .auth-art-text {
+      position: relative;
+      z-index: 2;
+    }
+
+    .auth-art-text h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 48px;
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .auth-art-text p {
+      color: rgba(255,255,255,0.55);
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 320px;
+    }
+
+    .auth-panel {
+      width: 480px;
+      min-height: 100vh;
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 56px;
+      position: relative;
+    }
+
+    .auth-panel::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    }
+
+    .auth-form-wrap {
+      width: 100%;
+    }
+
+    .auth-form-wrap h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .auth-form-wrap .subtitle {
+      color: var(--mist);
+      font-size: 15px;
+      margin-bottom: 40px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1.5px solid var(--cream);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--paper);
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--gold);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(201,168,76,0.1);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      background: var(--ink);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s, box-shadow 0.2s;
+      margin-top: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--gold);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+    }
+
+    .btn-primary:hover::after { transform: translateX(0); }
+    .btn-primary span { position: relative; z-index: 1; }
+    .btn-primary:hover { box-shadow: var(--shadow); }
+    .btn-primary:active { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .auth-switch {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 14px;
+      color: var(--mist);
+    }
+
+    .auth-switch a {
+      color: var(--gold);
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .auth-switch a:hover { color: var(--rust); }
+
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .alert-error { background: rgba(192,57,43,0.08); color: var(--error); border: 1px solid rgba(192,57,43,0.2); }
+    .alert-success { background: rgba(39,174,96,0.08); color: var(--success); border: 1px solid rgba(39,174,96,0.2); }
+
+    /* ─── DASHBOARD ─── */
+    #dashboard-view { display: none; }
+
+    .nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--cream);
+      padding: 0 40px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 12px rgba(0,0,0,0.05);
+    }
+
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+
+    .nav-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-user-name {
+      font-weight: 500;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .btn-logout {
+      padding: 8px 20px;
+      background: transparent;
+      border: 1.5px solid var(--cream);
+      border-radius: 6px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--mist);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      border-color: var(--rust);
+      color: var(--rust);
+      background: rgba(184,92,56,0.05);
+    }
+
+    .dashboard-main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 48px 24px;
+    }
+
+    .dashboard-header {
+      margin-bottom: 40px;
+    }
+
+    .dashboard-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+
+    .dashboard-header h1 span {
+      color: var(--gold);
+    }
+
+    .dashboard-header p {
+      color: var(--mist);
+      margin-top: 8px;
+      font-size: 15px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--cream);
+      border-radius: 12px;
+      padding: 24px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    .stat-card-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--mist);
+      margin-bottom: 8px;
+    }
+
+    .stat-card-value {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .stat-card-value.gold { color: var(--gold); }
+
+    /* Post creation */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--cream);
+      border-radius: 16px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+
+    .card-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .card-title .icon {
+      width: 32px;
+      height: 32px;
+      background: var(--paper);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .input-inline {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--cream);
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--ink);
+      background: var(--paper);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .input-inline:focus {
+      border-color: var(--gold);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+    }
+
+    textarea.input-inline {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .btn-add {
+      padding: 11px 24px;
+      background: var(--gold);
+      color: var(--ink);
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .btn-add:hover { background: var(--gold-light); }
+    .btn-add:active { transform: scale(0.98); }
+    .btn-add:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Posts list */
+    .posts-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .post-item {
+      background: var(--white);
+      border: 1px solid var(--cream);
+      border-radius: 12px;
+      padding: 20px 24px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      animation: fadeUp 0.3s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .post-item:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+      border-color: rgba(201,168,76,0.3);
+    }
+
+    .post-item-body { flex: 1; }
+
+    .post-item-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .post-item-content {
+      font-size: 13px;
+      color: var(--mist);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .post-item-date {
+      font-size: 11px;
+      color: var(--cream);
+      background: var(--paper);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+      color: var(--mist);
+    }
+
+    .post-item-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .btn-icon {
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--cream);
+      background: var(--paper);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+
+    .btn-icon:hover { background: var(--white); border-color: var(--mist); }
+    .btn-icon.delete:hover { border-color: var(--rust); background: rgba(184,92,56,0.08); }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--mist);
+    }
+
+    .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--ink); margin-bottom: 8px; }
+    .empty-state p { font-size: 14px; }
+
+    .loading-spin {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Edit modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13,13,13,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 32px;
+      width: 480px;
+      max-width: 90vw;
+      transform: translateY(20px);
+      transition: transform 0.2s;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0); }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 12px;
+      border: 1.5px solid var(--cream);
+      background: transparent;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--mist);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
+
+    .btn-save {
+      flex: 1;
+      padding: 12px;
+      background: var(--ink);
+      color: var(--white);
+      border: none;
+      border-radius: 8px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-save:hover { background: #1a1a1a; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .auth-art { display: none; }
+      .auth-panel { width: 100%; padding: 40px 24px; }
+      .auth-panel::before { display: none; }
+      .stats-row { grid-template-columns: 1fr 1fr; }
+      .dashboard-main { padding: 24px 16px; }
+      .nav { padding: 0 16px; }
+    }
+
+    @media (max-width: 480px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .dashboard-header h1 { font-size: 32px; }
+    }
+
+    .hidden { display: none !important; }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+</head>
+<body>
+
+<!-- ─── AUTH VIEW ─── -->
+<div id="auth-view">
+  <!-- Left Art Panel -->
+  <div class="auth-art">
+    <div class="auth-art-circles">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="auth-art-logo">Nexus</div>
+    <div class="auth-art-text">
+      <h2>Your ideas,<br/>beautifully<br/>organized.</h2>
+      <p>A personal hub to capture thoughts, track progress, and own your digital space.</p>
+    </div>
+  </div>
+
+  <!-- Right Auth Panel -->
+  <div class="auth-panel">
+    <div class="auth-form-wrap">
+
+      <!-- Login Form -->
+      <div id="login-form" class="fade-in">
+        <h1>Welcome back</h1>
+        <p class="subtitle">Sign in to continue to your workspace</p>
+        <div id="login-alert"></div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="login-email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Your password" autocomplete="current-password" />
+        </div>
+        <button class="btn-primary" id="login-btn" onclick="handleLogin()">
+          <span>Sign In</span>
+        </button>
+        <p class="auth-switch">
+          Don't have an account? <a onclick="showSignup()">Create one</a>
+        </p>
+      </div>
+
+      <!-- Signup Form -->
+      <div id="signup-form" class="hidden fade-in">
+        <h1>Get started</h1>
+        <p class="subtitle">Create your free account in seconds</p>
+        <div id="signup-alert"></div>
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="signup-name" placeholder="Your full name" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="signup-password" placeholder="Min. 8 characters" autocomplete="new-password" />
+        </div>
+        <button class="btn-primary" id="signup-btn" onclick="handleSignup()">
+          <span>Create Account</span>
+        </button>
+        <p class="auth-switch">
+          Already have an account? <a onclick="showLogin()">Sign in</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ─── DASHBOARD VIEW ─── -->
+<div id="dashboard-view">
+  <nav class="nav">
+    <div class="nav-logo">Nexus</div>
+    <div class="nav-user">
+      <span class="nav-user-name" id="nav-user-name"></span>
+      <button class="btn-logout" onclick="handleLogout()">Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <h1>Good to see you, <span id="dash-greeting"></span></h1>
+      <p>Here's your personal workspace</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-card-label">Total Posts</div>
+        <div class="stat-card-value gold" id="stat-posts">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Member Since</div>
+        <div class="stat-card-value" id="stat-joined" style="font-size:20px; padding-top:8px;">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Account Type</div>
+        <div class="stat-card-value" id="stat-role" style="font-size:22px; padding-top:8px;">—</div>
+      </div>
+    </div>
+
+    <!-- New Post -->
+    <div class="card">
+      <div class="card-title"><span class="icon">✍️</span> New Post</div>
+      <div id="new-post-alert"></div>
+      <input type="text" class="input-inline" id="new-post-title" placeholder="Post title..." />
+      <textarea class="input-inline" id="new-post-content" placeholder="Write something..."></textarea>
+      <button class="btn-add" id="add-post-btn" onclick="handleAddPost()">
+        <span>Publish Post</span>
+      </button>
+    </div>
+
+    <!-- Posts List -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Your Posts</div>
+      <div id="posts-container">
+        <div class="empty-state">
+          <div class="empty-state-icon">📝</div>
+          <h3>No posts yet</h3>
+          <p>Create your first post above</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-title">Edit Post</div>
+    <input type="hidden" id="edit-post-id" />
+    <input type="text" class="input-inline" id="edit-post-title" placeholder="Title..." />
+    <textarea class="input-inline" id="edit-post-content" placeholder="Content..."></textarea>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+      <button class="btn-save" onclick="handleSaveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ─── CONFIG ───
+  const API = window.location.hostname === 'localhost'
+    ? 'http://localhost:5000/api'
+    : '/api'; // Serve from same origin in production
+
+  let authToken = localStorage.getItem('nexus_token');
+  let currentUser = null;
+
+  // ─── INIT ───
+  async function init() {
+    if (authToken) {
+      try {
+        const res = await apiFetch('/auth/me');
+        if (res.user) {
+          currentUser = res.user;
+          showDashboard();
+          return;
+        }
+      } catch {}
+      localStorage.removeItem('nexus_token');
+      authToken = null;
+    }
+    showAuthView();
+  }
+
+  function showAuthView() {
+    document.getElementById('auth-view').style.display = 'flex';
+    document.getElementById('dashboard-view').style.display = 'none';
+  }
+
+  function showDashboard() {
+    document.getElementById('auth-view').style.display = 'none';
+    document.getElementById('dashboard-view').style.display = 'block';
+    populateDashboard();
+    loadPosts();
+  }
+
+  function showLogin() {
+    document.getElementById('login-form').classList.remove('hidden');
+    document.getElementById('signup-form').classList.add('hidden');
+  }
+
+  function showSignup() {
+    document.getElementById('signup-form').classList.remove('hidden');
+    document.getElementById('login-form').classList.add('hidden');
+  }
+
+  // ─── API HELPER ───
+  async function apiFetch(path, options = {}) {
+    const headers = { 'Content-Type': 'application/json' };
+    if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+    const res = await fetch(API + path, {
+      headers,
+      ...options,
+      body: options.body ? JSON.stringify(options.body) : undefined,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  // ─── AUTH HANDLERS ───
+  async function handleLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const password = document.getElementById('login-password').value;
+    const alertEl = document.getElementById('login-alert');
+    const btn = document.getElementById('login-btn');
+
+    if (!email || !password) return showAlert(alertEl, 'Please fill in all fields.', 'error');
+
+    btn.disabled = true;
+    btn.querySelector('span').innerHTML = '<span class="loading-spin"></span>Signing in...';
+
+    try {
+      const data = await apiFetch('/auth/login', { method: 'POST', body: { email, password } });
+      authToken = data.token;
+      currentUser = data.user;
+      localStorage.setItem('nexus_token', authToken);
+      showDashboard();
+    } catch (err) {
+      showAlert(alertEl, err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'Sign In';
+    }
+  }
+
+  async function handleSignup() {
+    const name = document.getElementById('signup-name').value.trim();
+    const email = document.getElementById('signup-email').value.trim();
+    const password = document.getElementById('signup-password').value;
+    const alertEl = document.getElementById('signup-alert');
+    const btn = document.getElementById('signup-btn');
+
+    if (!name || !email || !password) return showAlert(alertEl, 'Please fill in all fields.', 'error');
+    if (password.length < 8) return showAlert(alertEl, 'Password must be at least 8 characters.', 'error');
+
+    btn.disabled = true;
+    btn.querySelector('span').innerHTML = '<span class="loading-spin"></span>Creating account...';
+
+    try {
+      const data = await apiFetch('/auth/signup', { method: 'POST', body: { name, email, password } });
+      authToken = data.token;
+      currentUser = data.user;
+      localStorage.setItem('nexus_token', authToken);
+      showDashboard();
+    } catch (err) {
+      showAlert(alertEl, err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'Create Account';
+    }
+  }
+
+  async function handleLogout() {
+    try { await apiFetch('/auth/logout', { method: 'POST' }); } catch {}
+    authToken = null;
+    currentUser = null;
+    localStorage.removeItem('nexus_token');
+    showAuthView();
+  }
+
+  // ─── DASHBOARD ───
+  function populateDashboard() {
+    const u = currentUser;
+    document.getElementById('nav-user-name').textContent = u.name;
+    document.getElementById('dash-greeting').textContent = u.name.split(' ')[0] + '!';
+    document.getElementById('stat-joined').textContent = new Date(u.created_at).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    document.getElementById('stat-role').textContent = u.role.charAt(0).toUpperCase() + u.role.slice(1);
+  }
+
+  // ─── POSTS ───
+  async function loadPosts() {
+    try {
+      const data = await apiFetch('/posts');
+      renderPosts(data.posts);
+    } catch {}
+  }
+
+  function renderPosts(posts) {
+    document.getElementById('stat-posts').textContent = posts.length;
+    const container = document.getElementById('posts-container');
+    if (!posts.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">📝</div>
+          <h3>No posts yet</h3>
+          <p>Create your first post above</p>
+        </div>`;
+      return;
+    }
+    container.innerHTML = `<div class="posts-list">${posts.map(postHTML).join('')}</div>`;
+  }
+
+  function postHTML(p) {
+    const date = new Date(p.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return `
+      <div class="post-item" id="post-${p.id}">
+        <div class="post-item-body">
+          <div class="post-item-title">${escHtml(p.title)}</div>
+          ${p.content ? `<div class="post-item-content">${escHtml(p.content.substring(0, 140))}${p.content.length > 140 ? '…' : ''}</div>` : ''}
+          <span class="post-item-date">${date}</span>
+        </div>
+        <div class="post-item-actions">
+          <button class="btn-icon" title="Edit" onclick="openEditModal('${p.id}', \`${escAttr(p.title)}\`, \`${escAttr(p.content || '')}\`)">✏️</button>
+          <button class="btn-icon delete" title="Delete" onclick="handleDeletePost('${p.id}')">🗑️</button>
+        </div>
+      </div>`;
+  }
+
+  async function handleAddPost() {
+    const title = document.getElementById('new-post-title').value.trim();
+    const content = document.getElementById('new-post-content').value.trim();
+    const alertEl = document.getElementById('new-post-alert');
+    const btn = document.getElementById('add-post-btn');
+
+    if (!title) return showAlert(alertEl, 'Title is required.', 'error');
+
+    btn.disabled = true;
+    btn.querySelector('span').innerHTML = '<span class="loading-spin"></span>Publishing...';
+
+    try {
+      await apiFetch('/posts', { method: 'POST', body: { title, content } });
+      document.getElementById('new-post-title').value = '';
+      document.getElementById('new-post-content').value = '';
+      showAlert(alertEl, 'Post published!', 'success');
+      loadPosts();
+    } catch (err) {
+      showAlert(alertEl, err.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'Publish Post';
+    }
+  }
+
+  async function handleDeletePost(id) {
+    if (!confirm('Delete this post?')) return;
+    try {
+      await apiFetch('/posts/' + id, { method: 'DELETE' });
+      loadPosts();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  function openEditModal(id, title, content) {
+    document.getElementById('edit-post-id').value = id;
+    document.getElementById('edit-post-title').value = title;
+    document.getElementById('edit-post-content').value = content;
+    document.getElementById('edit-modal').classList.add('open');
+  }
+
+  function closeEditModal() {
+    document.getElementById('edit-modal').classList.remove('open');
+  }
+
+  async function handleSaveEdit() {
+    const id = document.getElementById('edit-post-id').value;
+    const title = document.getElementById('edit-post-title').value.trim();
+    const content = document.getElementById('edit-post-content').value.trim();
+    if (!title) return alert('Title required');
+    try {
+      await apiFetch('/posts/' + id, { method: 'PUT', body: { title, content } });
+      closeEditModal();
+      loadPosts();
+    } catch (err) {
+      alert(err.message);
+    }
+  }
+
+  // ─── UTILS ───
+  function showAlert(el, msg, type) {
+    el.innerHTML = `<div class="alert alert-${type}">${msg}</div>`;
+    setTimeout(() => { el.innerHTML = ''; }, 4000);
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function escAttr(s) {
+    return String(s).replace(/`/g, '\\`').replace(/\$/g, '\\$');
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('login-form') && !document.getElementById('login-form').classList.contains('hidden')) {
+        if (document.activeElement.id !== 'login-password') return;
+        handleLogin();
+      }
+    }
+    if (e.key === 'Escape') closeEditModal();
+  });
+
+  // Close modal on overlay click
+  document.getElementById('edit-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeEditModal();
+  });
+
+  init();
+</script>
+</body>
+</html>
